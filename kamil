@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>造语工坊 · Conlang Studio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f2f5fa;
+  --panel:#ffffff;
+  --panel2:#edf1f8;
+  --line:#dde4ef;
+  --text:#26303f;
+  --muted:#7b8798;
+  --primary:#4c7df0;
+  --primary-soft:#e7eeff;
+  --violet:#8266e8;
+  --violet-soft:#eee9ff;
+  --radius:14px;
+}
+body{
+  margin:0;background:var(--bg);color:var(--text);min-height:100vh;
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:10px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{font-weight:700;font-size:16px;cursor:pointer;white-space:nowrap}
+.brand span{color:var(--primary)}
+#nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav button{
+  background:none;border:none;color:var(--muted);padding:8px 13px;border-radius:10px;
+  cursor:pointer;font-size:15px;white-space:nowrap;font-family:inherit;transition:.15s;
+}
+#nav button:hover{background:var(--panel2);color:var(--text)}
+#nav button.active{background:var(--primary);color:#fff;font-weight:600}
+.tools{display:flex;gap:6px}
+.ghost{
+  background:var(--panel);border:1px solid var(--line);color:var(--muted);
+  padding:7px 12px;border-radius:9px;cursor:pointer;font-size:13px;
+  font-family:inherit;display:inline-flex;align-items:center;transition:.15s;
+}
+.ghost:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.primary{
+  background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:10px;
+  font-weight:600;cursor:pointer;font-size:15px;font-family:inherit;
+  box-shadow:0 4px 12px rgba(76,125,240,.28);
+}
+.primary:hover{filter:brightness(1.06)}
+/* ---------- 主体 ---------- */
+main{max-width:1080px;margin:0 auto;padding:26px 20px 90px}
+.view{display:none}
+.view.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin-bottom:18px;
+}
+.view-head h1{font-size:23px;margin:0}
+.view-head h1 small{color:var(--muted);font-size:13px;font-weight:400;margin-left:6px}
+/* ---------- 控件 ---------- */
+input,select,textarea{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  padding:10px 12px;border-radius:10px;font-size:15px;font-family:inherit;width:100%;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);
+}
+textarea{resize:vertical;line-height:1.6}
+.filters{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.filters input{flex:2;min-width:180px}
+.filters select{flex:1;min-width:120px}
+/* ---------- 卡片 ---------- */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{
+  position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;transition:.18s;
+  box-shadow:0 1px 2px rgba(25,50,90,.04);
+}
+.card:hover{border-color:#c9d7f5;box-shadow:0 6px 18px rgba(25,50,90,.08);transform:translateY(-2px)}
+.card .actions{position:absolute;top:10px;right:10px;display:flex;gap:4px;opacity:0;transition:.18s}
+.card:hover .actions{opacity:1}
+.icon-btn{
+  background:var(--panel2);border:none;color:var(--muted);width:26px;height:26px;
+  border-radius:8px;cursor:pointer;font-size:13px;line-height:1;
+}
+.icon-btn:hover{color:#fff;background:var(--primary)}
+/* 词汇卡 */
+.word .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:60px}
+.word .form{font-size:22px;font-weight:600;font-family:Georgia,"Times New Roman",serif;color:var(--text)}
+.word .ipa{color:var(--violet);font-size:14px}
+.word .pos{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.word .gloss{margin-top:6px;font-size:15px}
+.word .ex{margin-top:8px;font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+.word .etym{margin-top:8px;font-size:12px;color:var(--muted);opacity:.9}
+.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;color:var(--muted);background:var(--panel2);padding:2px 8px;border-radius:999px}
+/* 字母卡 */
+.letter{display:flex;gap:12px;align-items:flex-start;padding-right:60px}
+.letter .glyph{
+  flex-shrink:0;width:54px;height:54px;display:grid;place-items:center;border-radius:14px;
+  background:var(--violet-soft);color:var(--violet);font-size:30px;line-height:1;
+  font-family:"Charis SIL","Doulos SIL",Georgia,serif;
+}
+.linfo{min-width:0;flex:1}
+.lname{font-weight:600;font-size:15px}
+.lipa{color:var(--violet);font-size:13px;margin-top:2px}
+.lex{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.empty{
+  text-align:center;color:var(--muted);padding:56px 20px;
+  border:1px dashed var(--line);border-radius:var(--radius);font-size:14px;background:var(--panel);
+}
+/* 音系 */
+.phoneme-groups{display:flex;flex-direction:column;gap:22px;margin-bottom:36px}
+.pgroup h3{font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:500}
+.pitems{display:flex;flex-wrap:wrap;gap:8px}
+.phoneme{
+  position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:8px 12px;min-width:64px;text-align:center;cursor:pointer;transition:.15s;
+}
+.phoneme:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(25,50,90,.08)}
+.phoneme .sym{font-size:20px;font-family:"Charis SIL","Doulos SIL",Georgia,serif;display:block}
+.phoneme .ex{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.phoneme .del{
+  position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;
+  background:var(--panel2);color:var(--muted);border:1px solid var(--line);cursor:pointer;
+  font-size:10px;line-height:1;display:none;
+}
+.phoneme:hover .del{display:block}
+.sub-title{font-size:16px;margin:0 0 12px}
+/* 弹窗 */
+dialog{
+  background:var(--panel);color:var(--text);border:1px solid var(--line);
+  border-radius:18px;padding:22px;width:min(660px,94vw);max-height:88vh;overflow:auto;
+  box-shadow:0 20px 60px rgba(20,40,80,.18);
+}
+dialog::backdrop{background:rgba(30,45,70,.35);backdrop-filter:blur(3px)}
+dialog h2{font-size:19px;margin:0 0 16px}
+.field{display:block;margin-bottom:12px}
+.field .lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+/* IPA 键盘 */
+.ipa-pad{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:8px}
+.ipa-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ipa-tabs button{
+  background:var(--panel);border:1px solid var(--line);color:var(--muted);
+  padding:4px 11px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s;
+}
+.ipa-tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ipa-row{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.ipa-row b{font-size:11px;color:var(--muted);font-weight:500;min-width:44px;padding-top:8px;flex-shrink:0}
+.ipa-syms{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.ipa-syms button{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  min-width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;
+  font-family:"Charis SIL","Doulos SIL",Georgia,serif;padding:0 4px;transition:.12s;
+}
+.ipa-syms button:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* 例词 */
+.ex-list{margin-bottom:6px}
+.ex-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:14px;margin-bottom:6px;
+}
+.ex-add{display:flex;gap:6px}
+.ex-add input{flex:1}
+@media(max-width:640px){
+  header{flex-wrap:wrap;padding:10px 14px}
+  #nav{order:3;flex:0 0 100%;width:100%}
+  main{padding:18px 14px 80px}
+  .card .actions{opacity:1}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" id="brand" title="点击修改语言名称">🜁 <span id="langName">我的语言</span></div>
+  <nav id="nav">
+    <button data-view="vocab" class="active">词库</button>
+    <button data-view="phon">音系</button>
+    <button data-view="letters">字母</button>
+    <button data-view="rules">规则</button>
+  </nav>
+  <div class="tools">
+    <button class="ghost" id="btnExport">导出</button>
+    <label class="ghost" for="fileImport">导入</label>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <!-- 词库 -->
+  <section id="view-vocab" class="view active">
+    <div class="view-head">
+      <h1>词库 <small id="wordCount"></small></h1>
+      <button class="primary" id="btnAddWord">+ 新词</button>
+    </div>
+    <div class="filters">
+      <input id="search" placeholder="搜索词形、IPA、释义或标签…">
+      <select id="filterPos"><option value="">全部词性</option></select>
+      <select id="sortBy">
+        <option value="new">最新添加</option>
+        <option value="form">按词形排序</option>
+      </select>
+    </div>
+    <div id="wordList" class="grid"></div>
+  </section>
+
+  <!-- 音系 -->
+  <section id="view-phon" class="view">
+    <div class="view-head">
+      <h1>音系</h1>
+      <button class="primary" id="btnAddPhoneme">+ 音位</button>
+    </div>
+    <div id="phonemeGroups" class="phoneme-groups"></div>
+    <h2 class="sub-title">音变规则 / 说明</h2>
+    <textarea id="soundRules" rows="8" placeholder="例如：&#10;1. 元音间的清塞音浊化：p > b / V_V&#10;2. 词尾的短元音脱落"></textarea>
+  </section>
+
+  <!-- 字母 -->
+  <section id="view-letters" class="view">
+    <div class="view-head">
+      <h1>字母表 <small id="letterCount"></small></h1>
+      <button class="primary" id="btnAddLetter">+ 字母</button>
+    </div>
+    <div id="letterList" class="grid"></div>
+  </section>
+
+  <!-- 规则 -->
+  <section id="view-rules" class="view">
+    <div class="view-head">
+      <h1>语法规则</h1>
+      <button class="primary" id="btnAddRule">+ 规则</button>
+    </div>
+    <div id="ruleList" class="grid"></div>
+  </section>
+</main>
+
+<!-- 词汇弹窗 -->
+<dialog id="wordDialog">
+  <form id="wordForm">
+    <h2 id="wordDialogTitle">新词</h2>
+    <input type="hidden" id="wId">
+    <div class="row">
+      <div class="field"><span class="lbl">词形 *</span><input id="wForm" required placeholder="如 katā"></div>
+      <div class="field"><span class="lbl">词性</span><select id="wPos"></select></div>
+    </div>
+    <div class="field">
+      <span class="lbl">IPA 音标</span>
+      <input id="wIpa" placeholder="如 ˈka.taː">
+      <div class="ipa-pad" id="wordIpaPad"></div>
+    </div>
+    <div class="row">
+      <div class="field"><span class="lbl">释义 *</span><input id="wGloss" required placeholder="如 猫"></div>
+      <div class="field"><span class="lbl">标签</span><input id="wTags" placeholder="逗号分隔，如 动物,借词"></div>
+    </div>
+    <div class="field"><span class="lbl">例句</span><textarea id="wEx" rows="2" placeholder="用你的语言写一句话"></textarea></div>
+    <div class="field"><span class="lbl">例句翻译</span><input id="wExGloss" placeholder="这句话的中文意思"></div>
+    <div class="field"><span class="lbl">词源 / 备注</span><textarea id="wEtym" rows="2" placeholder="如 来自古语 *kattā"></textarea></div>
+    <div class="dialog-actions">
+      <button type="button" class="ghost" data-close>取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 字母弹窗 -->
+<dialog id="letterDialog">
+  <form id="letterForm">
+    <h2 id="letterDialogTitle">新字母</h2>
+    <input type="hidden" id="lId">
+    <div class="row">
+      <div class="field"><span class="lbl">字母 *</span><input id="lGlyph" required placeholder="如 A / а / ᚨ"></div>
+      <div class="field"><span class="lbl">字母名称</span><input id="lName" placeholder="如 a / alpha"></div>
+    </div>
+    <div class="field">
+      <span class="lbl">发音（IPA）</span>
+      <input id="lIpa" placeholder="如 a / ä">
+      <div class="ipa-pad" id="letterIpaPad"></div>
+    </div>
+    <div class="field"><span class="lbl">备注</span><textarea id="lNote" rows="2" placeholder="大小写形式、书写说明…"></textarea></div>
+    <div class="field">
+      <span class="lbl">例词</span>
+      <div class="ex-list" id="lExamples"></div>
+      <div class="ex-add">
+        <input id="lExWord" placeholder="词">
+        <input id="lExGloss" placeholder="释义">
+        <button type="button" class="ghost" id="btnAddEx">添加</button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="ghost" data-close>取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 通用弹窗 -->
+<dialog id="simpleDialog">
+  <form id="simpleForm">
+    <h2 id="sTitle"></h2>
+    <div id="sFields"></div>
+    <div class="dialog-actions">
+      <button type="button" class="ghost" data-close>取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ================= 数据层 ================= */
+const KEY = 'conlang_studio_v1';
+const DEFAULT_DB = {
+  meta: { name: '我的语言' },
+  words: [],
+  phonemes: [],
+  soundRules: '',
+  rules: [],
+  letters: []
+};
+let db;
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  db = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)), saved);
+} catch (e) {
+  db = JSON.parse(JSON.stringify(DEFAULT_DB));
+}
+if (!Array.isArray(db.letters)) db.letters = [];
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const POS_LIST = ['名词','动词','形容词','副词','代词','数词','量词',
+                  '介词','连词','助词','叹词','其他'];
+
+/* ================= 视图切换 ================= */
+document.querySelectorAll('#nav button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.view').forEach(v =>
+      v.classList.toggle('active', v.id === 'view-' + btn.dataset.view));
+  };
+});
+
+/* ================= 通用弹窗 ================= */
+const simpleDialog = document.getElementById('simpleDialog');
+const simpleForm = document.getElementById('simpleForm');
+const sTitle = document.getElementById('sTitle');
+const sFields = document.getElementById('sFields');
+document.querySelectorAll('[data-close]').forEach(b =>
+  b.onclick = () => b.closest('dialog').close());
+
+function openSimple({ title, fields, values = {}, onSubmit }) {
+  sTitle.textContent = title;
+  sFields.innerHTML = fields.map(f => {
+    const v = values[f.key] ?? '';
+    if (f.type === 'textarea')
+      return `<div class="field"><span class="lbl">${f.label}</span>
+        <textarea data-key="${f.key}" rows="${f.rows || 3}" placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea></div>`;
+    if (f.type === 'select')
+      return `<div class="field"><span class="lbl">${f.label}</span>
+        <select data-key="${f.key}">${f.options.map(o =>
+          `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+    return `<div class="field"><span class="lbl">${f.label}</span>
+      <input data-key="${f.key}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}"></div>`;
+  }).join('');
+  simpleForm.onsubmit = e => {
+    e.preventDefault();
+    const data = {};
+    sFields.querySelectorAll('[data-key]').forEach(el => data[el.dataset.key] = el.value.trim());
+    onSubmit(data);
+    simpleDialog.close();
+  };
+  simpleDialog.showModal();
+}
+
+/* ================= IPA 全键盘 ================= */
+const IPA_TABS = [
+  { name: '辅音', groups: [
+    { label: '塞音', syms: ['p','b','t','d','ʈ','ɖ','c','ɟ','k','ɡ','q','ɢ','ʔ'] },
+    { label: '鼻音', syms: ['m','ɱ','n','ɳ','ɲ','ŋ','ɴ'] },
+    { label: '颤闪', syms: ['ʙ','r','ʀ','ⱱ','ɾ','ɽ'] },
+    { label: '擦音', syms: ['ɸ','β','f','v','θ','ð','s','z','ʃ','ʒ','ʂ','ʐ','ç','ʝ','x','ɣ','χ','ʁ','ħ','ʕ','h','ɦ'] },
+    { label: '边音', syms: ['ɬ','ɮ','l','ɭ','ʎ','ʟ'] },
+    { label: '近音', syms: ['ʋ','ɹ','ɻ','j','ɰ','w','ʍ','ɥ'] },
+    { label: '塞擦', syms: ['t͡s','d͡z','t͡ʃ','d͡ʒ','ʈ͡ʂ','ɖ͡ʐ','t͡ɕ','d͡ʑ','p͡f'] }
+  ]},
+  { name: '元音', groups: [
+    { label: '闭', syms: ['i','y','ɨ','ʉ','ɯ','u','ɪ','ʏ','ʊ'] },
+    { label: '中', syms: ['e','ø','ɘ','ɵ','ɤ','o','ə','ɛ','œ','ɜ','ɞ','ʌ','ɔ'] },
+    { label: '开', syms: ['æ','ɐ','a','ɶ','ɑ','ɒ'] },
+    { label: '其他', syms: ['ɚ','ɝ','ɞ','ɨ'] }
+  ]},
+  { name: '附加', groups: [
+    { label: '超音段', syms: ['ˈ','ˌ','ː','ˑ','ʰ','ʲ','ʷ','ˠ','ˤ','˞'] },
+    { label: '变音', syms: ['̥','̬','̈','̩','̯','̃','̪','̺','̻','̼','̤','̰','̹','̜','̟','̠','ˀ'] }
+  ]},
+  { name: '声调', groups: [
+    { label: '调符', syms: ['˥','˦','˧','˨','˩','ꜛ','ꜜ','↗','↘'] },
+    { label: '数字', syms: ['¹','²','³','⁴','⁵'] }
+  ]}
+];
+
+function insertAt(el, s) {
+  const start = el.selectionStart ?? el.value.length;
+  const end = el.selectionEnd ?? start;
+  el.value = el.value.slice(0, start) + s + el.value.slice(end);
+  el.selectionStart = el.selectionEnd = start + s.length;
+  el.focus();
+}
+
+function createIpaPad(el, input) {
+  el._target = input;
+  input.addEventListener('focus', () => { el._target = input; });
+  el.innerHTML =
+    `<div class="ipa-tabs">${IPA_TABS.map((t, i) =>
+      `<button type="button" data-tab="${i}" class="${i === 0 ? 'active' : ''}">${t.name}</button>`).join('')}</div>
+     <div class="ipa-body"></div>`;
+  const body = el.querySelector('.ipa-body');
+  const draw = i => {
+    el.querySelectorAll('.ipa-tabs button').forEach((b, j) =>
+      b.classList.toggle('active', i === j));
+    body.innerHTML = IPA_TABS[i].groups.map(g =>
+      `<div class="ipa-row"><b>${g.label}</b><div class="ipa-syms">${
+        g.syms.map(s => `<button type="button" data-sym="${s}">${s}</button>`).join('')
+      }</div></div>`).join('');
+  };
+  draw(0);
+  el.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  el.addEventListener('click', e => {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) { draw(+tab.dataset.tab); return; }
+    const sym = e.target.closest('[data-sym]');
+    if (sym && el._target) insertAt(el._target, sym.dataset.sym);
+  });
+}
+
+/* ================= 词库 ================= */
+const wordList = document.getElementById('wordList');
+const searchEl = document.getElementById('search');
+const filterPos = document.getElementById('filterPos');
+const sortBy = document.getElementById('sortBy');
+const wordCount = document.getElementById('wordCount');
+const wordDialog = document.getElementById('wordDialog');
+
+filterPos.innerHTML = '<option value="">全部词性</option>' +
+  POS_LIST.map(p => `<option>${p}</option>`).join('');
+document.getElementById('wPos').innerHTML =
+  '<option value="">—</option>' + POS_LIST.map(p => `<option>${p}</option>`).join('');
+
+function renderVocab() {
+  const q = searchEl.value.trim().toLowerCase();
+  const pos = filterPos.value;
+  let list = db.words.filter(w => {
+    if (pos && w.pos !== pos) return false;
+    if (!q) return true;
+    return [w.form, w.ipa, w.gloss, w.tags, w.example, w.etymology]
+      .join(' ').toLowerCase().includes(q);
+  });
+  if (sortBy.value === 'form') list.sort((a, b) => a.form.localeCompare(b.form, 'zh'));
+  else list.sort((a, b) => b.created - a.created);
+
+  wordCount.textContent = db.words.length ? `共 ${db.words.length} 条` : '';
+
+  if (!list.length) {
+    wordList.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      ${db.words.length ? '没有匹配的词汇，换个关键词试试。' : '还没有词汇，点击「+ 新词」开始记录你的语言。'}
+    </div>`;
+    return;
+  }
+  wordList.innerHTML = list.map(w => {
+    const ipa = w.ipa ? (/^[\/\[]/.test(w.ipa) ? esc(w.ipa) : `/${esc(w.ipa)}/`) : '';
+    const tags = (w.tags || '').split(/[,，]/).map(t => t.trim()).filter(Boolean);
+    return `<div class="card word" data-id="${w.id}">
+      <div class="actions">
+        <button class="icon-btn" data-act="edit" title="编辑">✎</button>
+        <button class="icon-btn" data-act="del" title="删除">✕</button>
+      </div>
+      <div class="head">
+        <span class="form">${esc(w.form)}</span>
+        ${ipa ? `<span class="ipa">${ipa}</span>` : ''}
+        ${w.pos ? `<span class="pos">${esc(w.pos)}</span>` : ''}
+      </div>
+      <div class="gloss">${esc(w.gloss)}</div>
+      ${w.example ? `<div class="ex">${esc(w.example)}${w.exampleGloss
+        ? `<br><span style="opacity:.8">${esc(w.exampleGloss)}</span>` : ''}</div>` : ''}
+      ${w.etymology ? `<div class="etym">词源：${esc(w.etymology)}</div>` : ''}
+      ${tags.length ? `<div class="tags">${tags.map(t =>
+        `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+wordList.onclick = e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = e.target.closest('.word').dataset.id;
+  if (btn.dataset.act === 'edit') {
+    openWordDialog(db.words.find(w => w.id === id));
+  } else if (confirm('确定删除这个词吗？')) {
+    db.words = db.words.filter(w => w.id !== id);
+    save(); renderVocab();
+  }
+};
+[searchEl, filterPos, sortBy].forEach(el => el.oninput = renderVocab);
+
+const wId = document.getElementById('wId');
+const wForm = document.getElementById('wForm');
+const wIpa = document.getElementById('wIpa');
+const wPos = document.getElementById('wPos');
+const wGloss = document.getElementById('wGloss');
+const wTags = document.getElementById('wTags');
+const wEx = document.getElementById('wEx');
+const wExGloss = document.getElementById('wExGloss');
+const wEtym = document.getElementById('wEtym');
+
+function openWordDialog(w) {
+  document.getElementById('wordDialogTitle').textContent = w ? '编辑词汇' : '新词';
+  wId.value = w ? w.id : '';
+  wForm.value = w ? w.form : '';
+  wIpa.value = w ? (w.ipa || '') : '';
+  wPos.value = w ? (w.pos || '') : '';
+  wGloss.value = w ? w.gloss : '';
+  wTags.value = w ? (w.tags || '') : '';
+  wEx.value = w ? (w.example || '') : '';
+  wExGloss.value = w ? (w.exampleGloss || '') : '';
+  wEtym.value = w ? (w.etymology || '') : '';
+  wordDialog.showModal();
+}
+
+document.getElementById('btnAddWord').onclick = () => openWordDialog(null);
+
+document.getElementById('wordForm').onsubmit = e => {
+  e.preventDefault();
+  const data = {
+    form: wForm.value.trim(),
+    ipa: wIpa.value.trim(),
+    pos: wPos.value,
+    gloss: wGloss.value.trim(),
+    tags: wTags.value.trim(),
+    example: wEx.value.trim(),
+    exampleGloss: wExGloss.value.trim(),
+    etymology: wEtym.value.trim()
+  };
+  if (!data.form) return;
+  if (wId.value) Object.assign(db.words.find(w => w.id === wId.value), data);
+  else db.words.unshift({ id: uid(), created: Date.now(), ...data });
+  save(); renderVocab(); wordDialog.close();
+};
+
+/* ================= 字母表 ================= */
+const letterList = document.getElementById('letterList');
+const letterCount = document.getElementById('letterCount');
+const letterDialog = document.getElementById('letterDialog');
+const lId = document.getElementById('lId');
+const lGlyph = document.getElementById('lGlyph');
+const lName = document.getElementById('lName');
+const lIpa = document.getElementById('lIpa');
+const lNote = document.getElementById('lNote');
+const lExamples = document.getElementById('lExamples');
+const lExWord = document.getElementById('lExWord');
+const lExGloss = document.getElementById('lExGloss');
+let exDraft = [];
+
+function renderLetters() {
+  letterCount.textContent = db.letters.length ? `共 ${db.letters.length} 个` : '';
+  if (!db.letters.length) {
+    letterList.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      还没有字母，点击「+ 字母」添加你语言使用的字母、发音和例词。
+    </div>`;
+    return;
+  }
+  letterList.innerHTML = db.letters.map(l => {
+    const exs = (l.examples || []).slice(0, 3).map(x =>
+      `<b>${esc(x.word)}</b>${x.gloss ? ' ' + esc(x.gloss) : ''}`).join(' · ');
+    const more = (l.examples || []).length > 3 ? ' …' : '';
+    return `<div class="card letter" data-id="${l.id}">
+      <div class="actions">
+        <button class="icon-btn" data-act="edit" title="编辑">✎</button>
+        <button class="icon-btn" data-act="del" title="删除">✕</button>
+      </div>
+      <div class="glyph">${esc(l.glyph)}</div>
+      <div class="linfo">
+        ${l.name ? `<div class="lname">${esc(l.name)}</div>` : ''}
+        ${l.ipa ? `<div class="lipa">/${esc(l.ipa.replace(/^[\/\[]|[\/\]]$/g, ''))}/</div>` : ''}
+        ${exs ? `<div class="lex">例：${exs}${more}</div>` : ''}
+        ${l.note ? `<div class="lex">${esc(l.note)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderExDraft() {
+  lExamples.innerHTML = exDraft.length
+    ? exDraft.map((x, i) =>
+        `<div class="ex-item"><span><b>${esc(x.word)}</b>${x.gloss ? ' — ' + esc(x.gloss) : ''}</span>
+          <button type="button" class="icon-btn" data-ex="${i}">✕</button></div>`).join('')
+    : `<div style="font-size:13px;color:var(--muted);margin-bottom:6px">还没有例词</div>`;
+}
+
+lExamples.addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]');
+  if (!b) return;
+  exDraft.splice(+b.dataset.ex, 1);
+  renderExDraft();
+});
+
+document.getElementById('btnAddEx').onclick = () => {
+  const w = lExWord.value.trim();
+  if (!w) { lExWord.focus(); return; }
+  exDraft.push({ word: w, gloss: lExGloss.value.trim() });
+  lExWord.value = ''; lExGloss.value = '';
+  renderExDraft(); lExWord.focus();
+};
+
+lExWord.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnAddEx').click(); }
+});
+lExGloss.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnAddEx').click(); }
+});
+
+function openLetterDialog(l) {
+  document.getElementById('letterDialogTitle').textContent = l ? '编辑字母' : '新字母';
+  lId.value = l ? l.id : '';
+  lGlyph.value = l ? l.glyph : '';
+  lName.value = l ? (l.name || '') : '';
+  lIpa.value = l ? (l.ipa || '') : '';
+  lNote.value = l ? (l.note || '') : '';
+  exDraft = l ? JSON.parse(JSON.stringify(l.examples || [])) : [];
+  lExWord.value = ''; lExGloss.value = '';
+  renderExDraft();
+  letterDialog.showModal();
+}
+
+document.getElementById('btnAddLetter').onclick = () => openLetterDialog(null);
+
+document.getElementById('letterForm').onsubmit = e => {
+  e.preventDefault();
+  const data = {
+    glyph: lGlyph.value.trim(),
+    name: lName.value.trim(),
+    ipa: lIpa.value.trim(),
+    note: lNote.value.trim(),
+    examples: exDraft.slice()
+  };
+  if (!data.glyph) return;
+  if (lId.value) Object.assign(db.letters.find(x => x.id === lId.value), data);
+  else db.letters.push({ id: uid(), created: Date.now(), ...data });
+  save(); renderLetters(); letterDialog.close();
+};
+
+letterList.onclick = e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = e.target.closest('.letter').dataset.id;
+  if (btn.dataset.act === 'edit') {
+    openLetterDialog(db.letters.find(l => l.id === id));
+  } else if (confirm('删除这个字母？')) {
+    db.letters = db.letters.filter(l => l.id !== id);
+    save(); renderLetters();
+  }
+};
+
+/* ================= 音系 ================= */
+const PHON_CATS = ['辅音', '元音', '声调', '其他'];
+const phonemeGroups = document.getElementById('phonemeGroups');
+
+function renderPhon() {
+  phonemeGroups.innerHTML = PHON_CATS.map(cat => {
+    const items = db.phonemes.filter(p => p.cat === cat);
+    if (!items.length) return '';
+    return `<div class="pgroup"><h3>${cat} · ${items.length}</h3><div class="pitems">${items
+      .map(p => `<div class="phoneme" data-id="${p.id}">
+        <span class="sym">${esc(p.sym)}</span>
+        ${p.ex ? `<span class="ex">${esc(p.ex)}</span>` : ''}
+        <button class="del" data-del="${p.id}">✕</button>
+      </div>`).join('')}</div></div>`;
+  }).join('') || `<div class="empty">还没有音位，点击「+ 音位」添加你语言里的辅音和元音。</div>`;
+}
+
+document.getElementById('btnAddPhoneme').onclick = () => {
+  openSimple({
+    title: '添加音位',
+    fields: [
+      { key: 'sym', label: 'IPA 符号 *', placeholder: '如 p / t / a / ˥' },
+      { key: 'cat', label: '类别', type: 'select', options: PHON_CATS },
+      { key: 'ex', label: '例词', placeholder: '可选，如 pata' }
+    ],
+    values: { cat: '辅音' },
+    onSubmit(d) {
+      if (!d.sym) return;
+      db.phonemes.push({ id: uid(), sym: d.sym, cat: d.cat, ex: d.ex });
+      save(); renderPhon();
+    }
+  });
+};
+
+phonemeGroups.onclick = e => {
+  const delBtn = e.target.closest('[data-del]');
+  if (delBtn) {
+    db.phonemes = db.phonemes.filter(p => p.id !== delBtn.dataset.del);
+    save(); renderPhon(); return;
+  }
+  const el = e.target.closest('.phoneme');
+  if (!el) return;
+  const p = db.phonemes.find(x => x.id === el.dataset.id);
+  openSimple({
+    title: '编辑音位',
+    fields: [
+      { key: 'sym', label: 'IPA 符号', placeholder: '如 p' },
+      { key: 'cat', label: '类别', type: 'select', options: PHON_CATS },
+      { key: 'ex', label: '例词' }
+    ],
+    values: p,
+    onSubmit(d) {
+      Object.assign(p, { sym: d.sym, cat: d.cat, ex: d.ex });
+      save(); renderPhon();
+    }
+  });
+};
+
+const soundRulesEl = document.getElementById('soundRules');
+soundRulesEl.oninput = () => { db.soundRules = soundRulesEl.value; save(); };
+
+/* ================= 语法规则 ================= */
+const ruleList = document.getElementById('ruleList');
+
+function renderRules() {
+  if (!db.rules.length) {
+    ruleList.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      还没有规则，点击「+ 规则」记录语序、格系统、动词变位等。
+    </div>`;
+    return;
+  }
+  ruleList.innerHTML = db.rules.map(r => `
+    <div class="card" data-id="${r.id}">
+      <div class="actions">
+        <button class="icon-btn" data-act="edit" title="编辑">✎</button>
+        <button class="icon-btn" data-act="del" title="删除">✕</button>
+      </div>
+      <h3 style="font-size:16px;margin:0;padding-right:60px">${esc(r.title || '未命名规则')}</h3>
+      <p style="color:var(--muted);font-size:14px;margin:8px 0 0;white-space:pre-wrap">${esc(r.text)}</p>
+    </div>`).join('');
+}
+
+const ruleFields = () => [
+  { key: 'title', label: '规则标题 *', placeholder: '如 基本语序 / 名词复数' },
+  { key: 'text', label: '内容', type: 'textarea', rows: 5, placeholder: '详细描述…' }
+];
+
+document.getElementById('btnAddRule').onclick = () => {
+  openSimple({
+    title: '添加规则', fields: ruleFields(),
+    onSubmit(d) {
+      if (!d.title) return;
+      db.rules.push({ id: uid(), ...d });
+      save(); renderRules();
+    }
+  });
+};
+
+ruleList.onclick = e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = e.target.closest('.card').dataset.id;
+  if (btn.dataset.act === 'edit') {
+    const r = db.rules.find(x => x.id === id);
+    openSimple({
+      title: '编辑规则', fields: ruleFields(), values: r,
+      onSubmit(d) { Object.assign(r, d); save(); renderRules(); }
+    });
+  } else if (confirm('删除这条规则？')) {
+    db.rules = db.rules.filter(x => x.id !== id);
+    save(); renderRules();
+  }
+};
+
+/* ================= 语言名称 / 导入导出 ================= */
+function renderMeta() {
+  const name = db.meta.name || '我的语言';
+  document.getElementById('langName').textContent = name;
+  document.title = name + ' · 造语工坊';
+}
+document.getElementById('brand').onclick = () => {
+  const n = prompt('修改语言名称：', db.meta.name || '');
+  if (n !== null && n.trim()) { db.meta.name = n.trim(); save(); renderMeta(); }
+};
+
+document.getElementById('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (db.meta.name || 'conlang') + '-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+document.getElementById('fileImport').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data !== 'object') throw new Error('bad');
+      db = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)), data);
+      if (!Array.isArray(db.letters)) db.letters = [];
+      save(); renderAll();
+      alert('导入成功！');
+    } catch (err) {
+      alert('文件格式不正确，请选择本网站导出的 JSON 文件。');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+};
+
+/* ================= 初始化 ================= */
+createIpaPad(document.getElementById('wordIpaPad'), wIpa);
+createIpaPad(document.getElementById('letterIpaPad'), lIpa);
+
+function renderAll() {
+  renderMeta();
+  renderVocab();
+  renderPhon();
+  renderLetters();
+  renderRules();
+  soundRulesEl.value = db.soundRules || '';
+}
+renderAll();
+</script>
+</body>
+</html>
